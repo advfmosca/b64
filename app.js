@@ -86,6 +86,7 @@ function disegna() {
   sel.onchange = () => { meseScelto = sel.value; disegnaMese(); };
   disegnaMese();
   disegnaAccantonare();
+  disegnaCassa();
   disegnaCopertura();
   disegnaGrafico();
   disegnaMinimi();
@@ -148,14 +149,44 @@ function disegnaAccantonare() {
   }));
 }
 
+// 17/12 (Francesco): la fattura Booking di un mese si paga il mese dopo, quindi il mese prossimo escono
+// i suoi costi più le commissioni di questo mese.
+function disegnaCassa() {
+  const [ora, dopo] = D.copertura.rows;
+  if (!dopo) return;
+  const nome = (m) => MESI[+m.slice(5, 7) - 1];
+  const n = num(dopo.voci_mancanti) || 0;
+  const pre = n > 0 ? "≥ " : "";
+  $("#cassa-mese").textContent = nome(dopo.mese);
+  $("#cassa-parziale").hidden = n === 0;
+  $("#cassa-n").textContent = String(n);
+  const riga = (testo, valore, nota, cls) => {
+    const tr = el("tr", undefined, cls || "");
+    cella(tr, testo); cella(tr, valore, "n"); cella(tr, nota || "", "nota");
+    return tr;
+  };
+  const fattura = vero(dopo.commissioni_mese_prima_reali) ? "dalla fattura" : "stima, finché non arriva la fattura del 3";
+  $("#cassa").replaceChildren(
+    riga("Costi di " + nome(dopo.mese), pre + fmt(dopo.costi), "affitto, condominio, pulizie, biancheria e le altre spese"),
+    riga("Commissioni Booking di " + nome(ora.mese), fmt(dopo.commissioni_mese_prima), "si pagano a " + nome(dopo.mese) + " · " + fattura),
+    riga("Escono a " + nome(dopo.mese), pre + fmt(dopo.uscite), "", "tot"),
+    riga("Già prenotato per " + nome(dopo.mese), fmt(dopo.lordo_in_calendario),
+         fmt(dopo.notti_vendute, "int") + " notti, prima di commissioni e tasse"),
+  );
+  $("#cassa-dopo").textContent = "Le commissioni Booking di " + nome(dopo.mese) + " sono già " + fmt(dopo.commissioni) +
+    " e crescono a ogni prenotazione: le paghi a " + nome(D.copertura.rows[2] ? D.copertura.rows[2].mese : dopo.mese) + ".";
+}
+
 function disegnaCopertura() {
   const c = metaVal(D.copertura, "Cuscinetto");
   $("#cuscinetto").textContent = c === null ? "—" : String(c);
-  $("#cop-senza").hidden = !D.copertura.rows.some((r) => num(r.voci_mancanti) > 0 || !(num(r.obiettivo) > 0));
+  $("#cop-senza").hidden = !D.copertura.rows.some((r) => num(r.voci_mancanti) > 0 || !(num(r.costi) > 0));
   $("#cop").replaceChildren(...D.copertura.rows.map((r) => {
     const tr = el("tr");
     const parziale = num(r.voci_mancanti) > 0;
-    cella(tr, nomeMese(r.mese)); cella(tr, (parziale ? "≥ " : "") + fmt(r.obiettivo), "n"); cella(tr, fmt(r.netto_in_calendario), "n");
+    const pre = parziale ? "≥ " : "";
+    cella(tr, nomeMese(r.mese)); cella(tr, pre + fmt(r.costi), "n"); cella(tr, fmt(r.commissioni), "n");
+    cella(tr, pre + fmt(r.obiettivo), "n"); cella(tr, fmt(r.incasso_in_calendario), "n");
     const pct = parziale ? null : num(r.copertura_pct);
     cella(tr, pct === null ? "—" : pct + "%", "n " + (pct === null ? "" : pct >= 100 ? "cop-ok" : "cop-ko"));
     cella(tr, fmt(r.notti_libere, "int"), "n");

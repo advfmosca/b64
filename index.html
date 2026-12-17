@@ -87,14 +87,24 @@
     </section>
 
     <section class="card">
+      <h2>Soldi per <span id="cassa-mese">—</span></h2>
+      <p class="p">Quello che esce il mese prossimo: i suoi costi e la fattura Booking di questo mese, che si paga il mese dopo.</p>
+      <p class="p" id="cassa-parziale" hidden><span class="tag warn">parziale</span> Mancano ancora <b id="cassa-n">—</b> voci di costo: le uscite vere sono più alte di così.</p>
+      <div class="wrap"><table>
+        <tbody id="cassa"></tbody>
+      </table></div>
+      <p class="sub" id="cassa-dopo"></p>
+    </section>
+
+    <section class="card">
       <h2>Pareggio dei prossimi mesi</h2>
-      <p class="p">L'obiettivo è coprire i costi del mese più un cuscinetto del <b id="cuscinetto">—</b>. Finché non è coperto si vende basso, mai sotto il prezzo minimo; una volta coperto si alza per fare margine.</p>
+      <p class="p">L'obiettivo è coprire i costi del mese più un cuscinetto del <b id="cuscinetto">—</b>, e le commissioni Booking delle notti già vendute. Finché non è coperto si vende basso, mai sotto il prezzo minimo; una volta coperto si alza per fare margine.</p>
       <p class="p" id="cop-senza" hidden><span class="tag warn">servono le stime</span> Mancano le stime di alcune voci di costo: l'obiettivo vero è più alto di così e la copertura non si può dire.</p>
       <div class="wrap"><table>
-        <thead><tr><th>Mese</th><th class="n">Obiettivo</th><th class="n">Netto già prenotato</th><th class="n">Coperto</th><th class="n">Notti libere</th><th class="n">Serve a notte libera</th></tr></thead>
+        <thead><tr><th>Mese</th><th class="n">Costi</th><th class="n">Commissioni Booking</th><th class="n">Obiettivo</th><th class="n">Già prenotato</th><th class="n">Coperto</th><th class="n">Notti libere</th><th class="n">Serve a notte libera</th></tr></thead>
         <tbody id="cop"></tbody>
       </table></div>
-      <p class="sub">«Netto» è quello che resta dopo commissioni e cedolare. «Serve a notte libera» è quanto deve pagare l'ospite, commissione compresa, su ogni notte ancora libera per arrivare all'obiettivo, pulizie e biancheria di quella notte comprese.</p>
+      <p class="sub">«Costi» sono affitto, condominio, pulizie, biancheria, utenze e le altre spese del mese. «Commissioni Booking» sono quelle delle notti già vendute: si conoscono al centesimo, per questo il cuscinetto non si applica a loro. «Già prenotato» è l'incasso delle notti vendute meno la cedolare. «Serve a notte libera» è quanto deve pagare l'ospite, commissione compresa, su ogni notte ancora libera per arrivare all'obiettivo, pulizie e biancheria di quella notte comprese.</p>
     </section>
 
     <section class="card">
@@ -143,6 +153,6 @@
     <p class="aggiornato">Aggiornato <span id="aggiornato">—</span></p>
   </div>
 </main>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
