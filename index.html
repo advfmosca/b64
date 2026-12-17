@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>B64 · Conti</title>
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main id="app">
+  <section id="blocco" class="blocco" aria-labelledby="titolo-blocco">
+    <form id="form-password" class="blocco-card" method="post" action="#">
+      <p class="sopratitolo">Bonadies64</p>
+      <h1 id="titolo-blocco">Controllo di gestione</h1>
+      <input type="text" name="username" value="B64" autocomplete="username" hidden>
+      <label for="password">Password</label>
+      <div class="riga-password">
+        <input id="password" name="password" type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false">
+        <button type="button" id="mostra" class="secondario" aria-pressed="false">Mostra</button>
+      </div>
+      <button type="submit" id="apri">Apri</button>
+      <p id="errore" class="errore" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <div id="contenuto" class="b64" hidden>
+    <header class="testa">
+      <div>
+        <h1 class="titolo">Controllo di gestione Bonadies64</h1>
+        <p class="lede">A <span data-v="mnome">—</span> sono entrati <b data-v="lordo">—</b>; tolte commissioni, costi e tasse ti restano <b data-v="resta_cedolare" data-tetto="al massimo ">—</b> con la cedolare secca o <b data-v="resta_irpef" data-tetto="al massimo ">—</b> con l'IRPEF.</p>
+      </div>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </header>
+
+    <div class="barra">
+      <label class="nascosto" for="mese">Mese</label>
+      <select id="mese"></select>
+      <span class="sub" data-stato="ok" hidden><span class="tag ok">chiuso</span> Ci sono tutti i documenti e le stime.</span>
+      <span class="sub" data-stato="ko" hidden><span class="tag warn">aperto</span> <span id="motivi-aperto"></span></span>
+      <span class="sub" data-stato="corso" hidden><span class="tag">in corso</span> Conta anche le notti già prenotate fino a fine mese.</span>
+    </div>
+
+    <section class="tiles">
+      <div class="card">
+        <p class="label">Incassato</p>
+        <p class="big" data-v="lordo">—</p>
+        <p class="sub"><span data-v="notti_vendute">—</span> notti vendute, camere piene al <span data-v="occupazione_pct">—</span></p>
+      </div>
+      <div class="card">
+        <p class="label">Commissioni</p>
+        <p class="big" data-v="commissioni">—</p>
+        <p class="sub" data-comm="reali" hidden>Dalla fattura di Booking.</p>
+        <p class="sub" data-comm="stimate" hidden>Stimate dalle prenotazioni, finché non arriva la fattura di Booking.</p>
+      </div>
+      <div class="card">
+        <p class="label">Costi</p>
+        <p class="big" data-v="costi" data-tetto="almeno ">—</p>
+        <p class="sub">di cui stimati <span data-v="di_cui_stima">—</span></p>
+      </div>
+      <div class="card">
+        <p class="label">Ti resta</p>
+        <p class="big"><span data-v="resta_cedolare" data-tetto="≤ ">—</span><small>cedolare</small></p>
+        <p class="big"><span data-v="resta_irpef" data-tetto="≤ ">—</span><small>IRPEF</small></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Da tenere da parte</h2>
+      <p class="p">Soldi che hai incassato ma che non sono tuoi, al <b id="acc-data">—</b>: servono a pagare cose che arrivano dopo.</p>
+      <p class="p" id="acc-parziale" hidden><span class="tag warn">parziale</span> Mancano ancora le stime di <b id="acc-n">—</b> voci di costo: il totale da tenere da parte è più alto e quello che puoi prelevare più basso di così.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Voce</th><th class="n">Con la cedolare</th><th class="n">Con l'IRPEF</th><th>Perché</th></tr></thead>
+        <tbody id="acc"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Il conto di <span data-v="mnome">—</span>, voce per voce</h2>
+      <p class="p">Dove c'è il documento vale il documento; per i giorni che non copre vale la stima.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Voce</th><th>Tipo</th><th class="n">Importo</th><th>Da dove</th><th>Documento</th></tr></thead>
+        <tbody id="voci"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Pareggio dei prossimi mesi</h2>
+      <p class="p">L'obiettivo è coprire i costi del mese più un cuscinetto del <b id="cuscinetto">—</b>. Finché non è coperto si vende basso, mai sotto il prezzo minimo; una volta coperto si alza per fare margine.</p>
+      <p class="p" id="cop-senza" hidden><span class="tag warn">servono le stime</span> Mancano le stime di alcune voci di costo: l'obiettivo vero è più alto di così e la copertura non si può dire.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Mese</th><th class="n">Obiettivo</th><th class="n">Netto già prenotato</th><th class="n">Coperto</th><th class="n">Notti libere</th><th class="n">Serve a notte libera</th></tr></thead>
+        <tbody id="cop"></tbody>
+      </table></div>
+      <p class="sub">«Netto» è quello che resta dopo commissioni e cedolare. «Serve a notte libera» è quanto deve pagare l'ospite, commissione compresa, su ogni notte ancora libera per arrivare all'obiettivo, pulizie e biancheria di quella notte comprese.</p>
+    </section>
+
+    <section class="card">
+      <h2>L'anno mese per mese</h2>
+      <p class="p">Dall'inizio del <span id="anno-nome">—</span>: incassati <b id="anno-lordo">—</b>, ti restano <b id="anno-ced">—</b> con la cedolare o <b id="anno-irpef">—</b> con l'IRPEF.</p>
+      <div class="legenda"><span><i class="sw s0"></i>Incassato</span><span><i class="sw s1"></i>Commissioni</span><span><i class="sw s2"></i>Costi</span><span><i class="sw s3"></i>Ti resta (cedolare)</span></div>
+      <div class="grafico" id="grafico"></div>
+    </section>
+
+    <section class="card">
+      <h2>Prezzo minimo per camera</h2>
+      <p class="p">Sotto questo prezzo una notte non copre i suoi costi, dopo la commissione di Booking di oggi. Accanto, i minimi che il motore tariffe usa adesso.</p>
+      <p class="p" id="min-zero" hidden><span class="tag warn">servono le stime</span> Nei mesi usati mancano ancora dei costi: i minimi veri sono più alti di così.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Camera</th><th class="n">Persone</th><th class="n">Costo a notte</th><th class="n">Minimo (IRPEF)</th><th class="n">Minimo (cedolare)</th><th class="n">Da mostrare su computer</th><th class="n">Motore feriale</th><th class="n">Motore weekend</th></tr></thead>
+        <tbody id="min"></tbody>
+      </table></div>
+      <p class="sub">«Da mostrare su computer» tiene conto dello sconto mobile: chi prenota da telefono paga il minimo.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tassa di soggiorno incassata</h2>
+      <p class="p">La chiedi all'arrivo e va versata al Comune: non è un incasso tuo. Quanto resta da versare è in «Da tenere da parte».</p>
+      <div class="wrap"><table>
+        <thead><tr><th>Mese</th><th class="n">Tassa</th></tr></thead>
+        <tbody id="tassa"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Cosa manca</h2>
+      <p class="p">Mandami i documenti a bonadies64@gmail.com, oppure rispondi alla mail «B64 · Chiusura» con le stime.</p>
+      <ul class="lista" id="manc"></ul>
+    </section>
+
+    <details class="piede">
+      <summary>Come sono fatti i conti</summary>
+      <ul>
+        <li>Incassato: quello che pagano gli ospiti secondo eviivo, senza la tassa di soggiorno. Le notti di una prenotazione si dividono tra i mesi.</li>
+        <li>Commissioni: Booking con i periodi del Booster, per data di arrivo; le prenotazioni dirette non ne hanno. La fattura di Booking, quando arriva, prende il posto della stima.</li>
+        <li>Costi: dai documenti, divisi per i giorni che coprono; per i giorni senza documento vale la stima. Pulizie e biancheria contano a cambio ospite, i prodotti di cortesia a persona per notte.</li>
+        <li>Cedolare secca sull'incassato; IRPEF sul margine. Aliquota IRPEF e addizionali di Campania e Salerno sono da confermare con il commercialista; la ritenuta che Booking potrebbe trattenere è da verificare.</li>
+        <li>Il prezzo minimo usa i costi degli ultimi 12 mesi chiusi divisi per le notti vendute.</li>
+      </ul>
+    </details>
+    <p class="aggiornato">Aggiornato <span id="aggiornato">—</span></p>
+  </div>
+</main>
+<script type="module" src="app.js?v=4"></script>
+</body>
+</html>
